@@ -90,6 +90,7 @@ import top.yukonga.miuix.kmp.basic.VerticalScrollBar
 import top.yukonga.miuix.kmp.basic.rememberScrollBarAdapter
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DisplaySettings
+import androidx.compose.material.icons.filled.Dock
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Groups
@@ -103,6 +104,7 @@ import com.setoskins.thermal.ui.component.MaterialChevron
 import com.setoskins.thermal.ui.component.MaterialDropdownItem
 import com.setoskins.thermal.ui.component.MaterialListItem
 import com.setoskins.thermal.ui.component.MaterialSegmentedColumn
+import com.setoskins.thermal.ui.component.MaterialSwitchItem
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.BasicComponent
@@ -316,6 +318,18 @@ fun ProfileScreen(useMonet: Boolean, onUseMonetChange: (Boolean) -> Unit, miuixM
                                         selectedIndex = 1,
                                         onItemSelected = { onUseMonetChange(it == 1) },
                                         leading = { IconTile(Icons.Filled.DisplaySettings, contentDescription = if (isZh) "界面风格" else "UI Style") }
+                                    )
+                                },
+                                {
+                                    MaterialSwitchItem(
+                                        headline = if (isZh) "启用悬浮底栏" else "Floating Nav Bar",
+                                        supporting = if (isZh) "在屏幕底部使用悬浮样式的导航栏" else "Use floating-style navigation bar at the bottom of the screen",
+                                        checked = floatingNavBar,
+                                        onCheckedChange = { newVal ->
+                                            onFloatingNavBarChange(newVal)
+                                            hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        },
+                                        leading = { IconTile(Icons.Filled.Dock, contentDescription = null) }
                                     )
                                 }
                             ))
