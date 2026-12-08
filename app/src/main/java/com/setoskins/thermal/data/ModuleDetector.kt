@@ -360,22 +360,23 @@ object ModuleDetector {
         }.getOrDefault(false)
     }
 
-    data class BatteryInfo(val temperature: String = "", val current: String = "", val capacity: String = "", val status: String = "")
+    data class BatteryInfo(val temperature: String = "", val current: String = "", val capacity: String = "", val status: String = "", val voltage: String = "")
 
     suspend fun readBatteryInfo(): BatteryInfo = withContext(Dispatchers.IO) {
         runCatching {
-            val script = "echo temp=\$(cat /sys/class/power_supply/battery/temp 2>/dev/null); echo current=\$(cat /sys/class/power_supply/battery/current_now 2>/dev/null); echo capacity=\$(cat /sys/class/power_supply/battery/capacity 2>/dev/null); echo status=\$(cat /sys/class/power_supply/battery/status 2>/dev/null)"
+            val script = "echo temp=\$(cat /sys/class/power_supply/battery/temp 2>/dev/null); echo current=\$(cat /sys/class/power_supply/battery/current_now 2>/dev/null); echo capacity=\$(cat /sys/class/power_supply/battery/capacity 2>/dev/null); echo status=\$(cat /sys/class/power_supply/battery/status 2>/dev/null); echo voltage=\$(cat /sys/class/power_supply/battery/voltage_now 2>/dev/null)"
             val output = Runtime.getRuntime().exec(arrayOf("su", "-c", script)).inputStream.bufferedReader().readText()
-            var temp = ""; var current = ""; var capacity = ""; var status = ""
+            var temp = ""; var current = ""; var capacity = ""; var status = ""; var voltage = ""
             output.lines().forEach { line ->
                 when {
                     line.startsWith("temp=") -> temp = line.removePrefix("temp=").trim()
                     line.startsWith("current=") -> current = line.removePrefix("current=").trim()
                     line.startsWith("capacity=") -> capacity = line.removePrefix("capacity=").trim()
                     line.startsWith("status=") -> status = line.removePrefix("status=").trim()
+                    line.startsWith("voltage=") -> voltage = line.removePrefix("voltage=").trim()
                 }
             }
-            BatteryInfo(temp, current, capacity, status)
+            BatteryInfo(temp, current, capacity, status, voltage)
         }.getOrDefault(BatteryInfo())
     }
 

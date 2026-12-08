@@ -38,14 +38,14 @@ fun BatteryInfoCard(info: ModuleDetector.BatteryInfo, throttleCount: Int, useMon
         } else "..."
     }
     val cap = info.capacity.let { if (it.isNotEmpty()) "${it}%" else "..." }
-    val st = when {
-        info.capacity.isNotEmpty() && info.capacity.toInt() >= 100 -> if (isZh) "已充满" else "Full"
-        info.status == "Charging" -> if (isZh) "充电中" else "Charging"
-        info.status == "Discharging" -> if (isZh) "放电中" else "Discharging"
-        info.status == "Not charging" -> if (isZh) "未充电" else "Not charging"
-        info.status == "Full" -> if (isZh) "已充满" else "Full"
-        info.status == "Unknown" -> if (isZh) "未知" else "Unknown"
-        else -> info.status.ifEmpty { "..." }
+    val voltageText = info.voltage.let {
+        if (it.isNotEmpty()) try {
+            val v = it.toLong()
+            val volts = if (v > 100_000L) v / 1_000_000.0 else v / 1000.0
+            "${"%.2f".format(volts)} V"
+        } catch (_: Exception) {
+            "${it} V"
+        } else "..."
     }
     ThemedOptionCard(useMonet = useMonet) {
         Column(
@@ -59,7 +59,7 @@ fun BatteryInfoCard(info: ModuleDetector.BatteryInfo, throttleCount: Int, useMon
             Spacer(modifier = Modifier.height(12.dp))
             Row(modifier = Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
                 BatteryStatItem(if (isZh) "电量" else "Battery", cap, Modifier.weight(1f))
-                BatteryStatItem(if (isZh) "充电状态" else "Charging status", st, Modifier.weight(1f))
+                BatteryStatItem(if (isZh) "实时电压" else "Voltage", voltageText, Modifier.weight(1f))
             }
             Spacer(modifier = Modifier.height(12.dp))
             Text(
