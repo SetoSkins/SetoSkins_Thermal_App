@@ -1,16 +1,21 @@
 package com.setoskins.thermal.ui.component
 
 import android.graphics.Paint
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.IntOffset
@@ -52,11 +57,11 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
 import kotlin.math.roundToInt
 import com.setoskins.thermal.data.ModuleDetector
 import top.yukonga.miuix.kmp.basic.Card
@@ -114,7 +119,7 @@ private fun formatDuration(minutes: Long): String {
 }
 
 @Composable
-fun LogLineChart(points: List<ModuleDetector.LogDataPoint>, isZh: Boolean, showWatt: Boolean, showLevel: Boolean, showTemp: Boolean, isCharging: Boolean = false, singleCurveMode: String? = null, onSingleCurveModeChange: (String?) -> Unit = {}) {
+fun LogLineChart(points: List<ModuleDetector.LogDataPoint>, isZh: Boolean, showWatt: Boolean, showLevel: Boolean, showTemp: Boolean, isCharging: Boolean = false, singleCurveMode: String? = null, showSegmentControl: Boolean = false, onSingleCurveModeChange: (String?) -> Unit = {}) {
     val wattColor = ColorWatt
     val levelColor = ColorLevel
     val tempColor = ColorTemp
@@ -329,11 +334,15 @@ fun LogLineChart(points: List<ModuleDetector.LogDataPoint>, isZh: Boolean, showW
             ) { state -> if (state && singleCurveMode == "temp" && !isTouching) 1f else if (state && singleCurveMode != null) 0.82f else 1f }
             Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 8.dp), colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))) {
                 Column {
-                    SingleCurveSegmentControl(
-                        singleCurveMode = singleCurveMode,
-                        onModeChange = onSingleCurveModeChange,
-                        isZh = isZh
-                    )
+                    if (showSegmentControl) {
+                        SingleCurveSegmentControl(
+                            singleCurveMode = singleCurveMode,
+                            onModeChange = onSingleCurveModeChange,
+                            isZh = isZh,
+                            useMonet = true,
+                            modifier = Modifier
+                        )
+                    }
                     Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (centerSpacerWeight > 0.01f) {
                         Spacer(modifier = Modifier.weight(centerSpacerWeight))
@@ -633,13 +642,30 @@ fun LogLineChart(points: List<ModuleDetector.LogDataPoint>, isZh: Boolean, showW
 fun SingleCurveSegmentControl(
     singleCurveMode: String?,
     onModeChange: (String?) -> Unit,
-    isZh: Boolean
+    isZh: Boolean,
+    useMonet: Boolean = false,
+    modifier: Modifier = Modifier
 ) {
     val options = listOf(
         Triple("watt", if (isZh) "功率" else "Power", ColorWatt),
         Triple("level", if (isZh) "电量" else "Battery", ColorLevel),
         Triple("temp", if (isZh) "温度" else "Temp", ColorTemp)
     )
+    val monetActive = useMonet || MiuixTheme.isDynamicColor
+    if (monetActive) {
+        LegacySingleCurveSegmentControl(options, singleCurveMode, onModeChange, modifier)
+    } else {
+        TabStyleSingleCurveSegmentControl(options, singleCurveMode, onModeChange, modifier)
+    }
+}
+
+@Composable
+private fun LegacySingleCurveSegmentControl(
+    options: List<Triple<String, String, Color>>,
+    singleCurveMode: String?,
+    onModeChange: (String?) -> Unit,
+    modifier: Modifier
+) {
     val selectedIndex = options.indexOfFirst { it.first == singleCurveMode }
     val hasSelection = selectedIndex >= 0
 
@@ -663,7 +689,7 @@ fun SingleCurveSegmentControl(
     val effectiveIndicatorOffset = indicatorAnimatable.value
 
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(12.dp))
@@ -680,7 +706,6 @@ fun SingleCurveSegmentControl(
                     )
                     .clip(RoundedCornerShape(12.dp))
                     .background(indicatorColor)
-                    .zIndex(0f)
             )
         }
 
@@ -693,8 +718,7 @@ fun SingleCurveSegmentControl(
                         .fillMaxSize()
                         .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) {
                             onModeChange(if (isSelected) null else key)
-                        }
-                        .zIndex(1f),
+                        },
                     contentAlignment = Alignment.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -713,6 +737,80 @@ fun SingleCurveSegmentControl(
                             style = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false))
                         )
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TabStyleSingleCurveSegmentControl(
+    options: List<Triple<String, String, Color>>,
+    singleCurveMode: String?,
+    onModeChange: (String?) -> Unit,
+    modifier: Modifier
+) {
+    val selectedIndex = options.indexOfFirst { it.first == singleCurveMode }
+
+    val colors = MiuixTheme.colorScheme
+    val cardShape = RoundedCornerShape(10.dp)
+    val cardHeight = 36.dp
+    val itemSpacing = 8.dp
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(cardHeight),
+        horizontalArrangement = Arrangement.spacedBy(itemSpacing, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        options.forEachIndexed { index, (key, label, dotColor) ->
+            val isSelected = selectedIndex == index
+            val targetBg = if (isSelected) dotColor.copy(alpha = 0.20f) else colors.surfaceContainer
+            val targetTextColor = if (isSelected) dotColor else colors.onSurfaceVariantSummary
+
+            val animatedBg by animateColorAsState(
+                targetValue = targetBg,
+                animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
+                label = "card_bg_$key"
+            )
+            val animatedTextColor by animateColorAsState(
+                targetValue = targetTextColor,
+                animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
+                label = "card_text_$key"
+            )
+
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(cardHeight)
+                    .clip(cardShape)
+                    .background(animatedBg)
+                    .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) {
+                        onModeChange(if (isSelected) null else key)
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(dotColor)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = label,
+                        color = animatedTextColor,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                        fontSize = 13.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false))
+                    )
                 }
             }
         }

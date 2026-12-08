@@ -4,6 +4,7 @@ import android.content.Context
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
@@ -11,6 +12,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -309,7 +311,15 @@ fun ProfileScreen(useMonet: Boolean, onUseMonetChange: (Boolean) -> Unit, miuixM
                     }
                     item(key = "ui_style") {
                         Spacer(modifier = Modifier.height(16.dp))
-                        if (useMonet) {
+                        AnimatedContent(
+                            targetState = useMonet,
+                            transitionSpec = {
+                                fadeIn(tween(220, easing = CubicBezierEasing(0.12f, 0.0f, 0.05f, 1.0f))) togetherWith
+                                    fadeOut(tween(220, easing = CubicBezierEasing(0.12f, 0.0f, 0.05f, 1.0f)))
+                            },
+                            label = "ui_style_switch"
+                        ) { monet ->
+                            if (monet) {
                             MaterialSegmentedColumn(modifier = Modifier.padding(horizontal = 20.dp), items = listOf(
                                 {
                                     MaterialDropdownItem(
@@ -334,9 +344,9 @@ fun ProfileScreen(useMonet: Boolean, onUseMonetChange: (Boolean) -> Unit, miuixM
                                 }
                             ))
                         } else {
-                            ThemedOptionCard(useMonet = useMonet, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).then(aboutBlurModifier), miuixColor = aboutCardColor, miuixGlass = false) {
+                            ThemedOptionCard(useMonet = monet, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).then(aboutBlurModifier), miuixColor = aboutCardColor, miuixGlass = false) {
                                 if (os4Style) {
-                                    GlassDropdownPreference(onSelectedIndexChange = { onUseMonetChange(it == 1) }, items = listOf("MiuiX", "Material"), selectedIndex = if (useMonet) 1 else 0, title = if (isZh) "界面风格" else "UI Style", backdrop = backdrop)
+                                    GlassDropdownPreference(onSelectedIndexChange = { index -> if (index == 1) onUseMonetChange(true) }, items = listOf("MiuiX", "Material"), selectedIndex = if (monet) 1 else 0, title = if (isZh) "界面风格" else "UI Style", backdrop = backdrop)
 
                                     GlassDropdownPreference(
                                         onSelectedIndexChange = { index ->
@@ -353,18 +363,19 @@ fun ProfileScreen(useMonet: Boolean, onUseMonetChange: (Boolean) -> Unit, miuixM
                                         backdrop = backdrop,
                                     )
                                 } else {
-                                    WindowDropdownPreference(items = listOf("MiuiX", "Material"), selectedIndex = if (useMonet) 1 else 0, title = if (isZh) "界面风格" else "UI Style", onSelectedIndexChange = { onUseMonetChange(it == 1) })
+                                    WindowDropdownPreference(items = listOf("MiuiX", "Material"), selectedIndex = if (monet) 1 else 0, title = if (isZh) "界面风格" else "UI Style", onSelectedIndexChange = { index -> if (index == 1) onUseMonetChange(true) })
                                     WindowDropdownPreference(items = listOf("OS4", "OS3"), selectedIndex = if (os4Style) 0 else 1, title = if (isZh) "样式版本" else "Style Version", onSelectedIndexChange = { onOs4StyleChange(it == 0) })
                                 }
                                 AnimatedVisibility(
-                                    visible = !useMonet,
+                                    visible = !monet,
                                     enter = expandVertically(animationSpec = tween(320, easing = CubicBezierEasing(0.12f, 0.0f, 0.05f, 1.0f))) + fadeIn(tween(200)),
                                     exit = shrinkVertically(animationSpec = tween(260, easing = CubicBezierEasing(0.12f, 0.0f, 0.05f, 1.0f))) + fadeOut(tween(160))
                                 ) {
-                                    BasicComponent(title = if (isZh) "启用Monet颜色" else "Enable Monet Colors", summary = if (isZh) "从壁纸提取颜色作为主题色" else "Derive theme colors from wallpaper", endActions = { ThemedSwitch(checked = miuixMonet, onCheckedChange = null, useMonet = useMonet) }, onClick = { onMiuixMonetChange(!miuixMonet); hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress) })
+                                    BasicComponent(title = if (isZh) "启用Monet颜色" else "Enable Monet Colors", summary = if (isZh) "从壁纸提取颜色作为主题色" else "Derive theme colors from wallpaper", endActions = { ThemedSwitch(checked = miuixMonet, onCheckedChange = null, useMonet = monet) }, onClick = { onMiuixMonetChange(!miuixMonet); hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress) })
                                 }
-                                BasicComponent(title = if (isZh) "启用悬浮底栏" else "Floating Nav Bar", summary = if (isZh) "在屏幕底部使用悬浮样式的导航栏" else "Use floating-style navigation bar at the bottom of the screen", endActions = { ThemedSwitch(checked = floatingNavBar, onCheckedChange = null, useMonet = useMonet) }, onClick = { onFloatingNavBarChange(!floatingNavBar); hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress) })
+                                BasicComponent(title = if (isZh) "启用悬浮底栏" else "Floating Nav Bar", summary = if (isZh) "在屏幕底部使用悬浮样式的导航栏" else "Use floating-style navigation bar at the bottom of the screen", endActions = { ThemedSwitch(checked = floatingNavBar, onCheckedChange = null, useMonet = monet) }, onClick = { onFloatingNavBarChange(!floatingNavBar); hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress) })
                             }
+                        }
                         }
                     }
                     item(key = "config_io") {

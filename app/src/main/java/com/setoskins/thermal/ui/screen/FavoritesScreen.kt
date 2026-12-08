@@ -6,6 +6,14 @@ import android.content.Intent
 import android.content.IntentFilter
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -50,6 +58,7 @@ import androidx.compose.material3.MaterialTheme
 import com.setoskins.thermal.data.ModuleDetector
 import com.setoskins.thermal.ui.component.BatteryInfoCard
 import com.setoskins.thermal.ui.component.LogLineChart
+import com.setoskins.thermal.ui.component.SingleCurveSegmentControl
 import com.setoskins.thermal.ui.component.ThemedOptionCard
 import com.setoskins.thermal.ui.component.MaterialSegmentedColumn
 import com.setoskins.thermal.ui.component.MaterialDropdownItem
@@ -90,6 +99,7 @@ fun FavoritesScreen(useMonet: Boolean, reloadTrigger: Int = 0, scrollBehavior: S
     val isCharging = batteryInfo.status == "Charging" || (batteryInfo.status.isEmpty() && powerConnected)
     val config = LocalConfiguration.current
     val isZh = remember { config.locales.get(0).language == "zh" }
+    val useTabStyleSegment = !useMonet && !MiuixTheme.isDynamicColor
     val isCenterText = remember(logContent) { logContent == "日志文件为空" || logContent == "无法读取日志文件" || logContent == "正在加载日志..." }
     val displayLogContent = if (isZh) logContent else when (logContent) {
         "正在加载日志..." -> "Loading log..."
@@ -196,18 +206,39 @@ fun FavoritesScreen(useMonet: Boolean, reloadTrigger: Int = 0, scrollBehavior: S
                         }
                     }
                 }
+                item(key = "curve_switch") {
+                    AnimatedVisibility(
+                        visible = selectedIndex == 1 && useTabStyleSegment,
+                        enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(tween(220)),
+                        exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(tween(140))
+                    ) {
+                        SingleCurveSegmentControl(
+                            singleCurveMode = singleCurveMode,
+                            onModeChange = { singleCurveMode = it },
+                            isZh = isZh,
+                            useMonet = useMonet,
+                            modifier = Modifier.padding(top = 11.dp)
+                        )
+                    }
+                }
                 item(key = "log_content") {
-                    ThemedOptionCard(useMonet = useMonet, modifier = Modifier.padding(top = 16.dp)) {
-                        if (selectedIndex == 0) {
-                            val secondaryColor = if (useMonet) MaterialTheme.colorScheme.onSurfaceVariant else MiuixTheme.colorScheme.onSurfaceSecondary
-                            val onSurfaceColor = if (useMonet) MaterialTheme.colorScheme.onSurface else MiuixTheme.colorScheme.onSurface
-                            Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = if (isCenterText) Alignment.Center else Alignment.TopStart) {
-                                Text(text = displayLogContent, fontSize = 13.sp, color = if (isCenterText && logContent != "正在加载日志...") secondaryColor else onSurfaceColor, textAlign = if (isCenterText) TextAlign.Center else TextAlign.Start, modifier = if (isCenterText) Modifier.fillMaxWidth() else Modifier)
-                            }
-                        } else {
-                            if (logPoints.isEmpty() || logPoints.size < 2) { Box(modifier = Modifier.fillMaxWidth().height(260.dp), contentAlignment = Alignment.Center) { Text(if (isZh) "暂无曲线数据" else "No data", color = if (useMonet) MaterialTheme.colorScheme.onSurfaceVariant else MiuixTheme.colorScheme.onSurfaceSecondary) } }
-                            else {
-                                LogLineChart(points = logPoints, isZh = isZh, showWatt = if (singleCurveMode == "watt") true else showWatt, showLevel = showLevel, showTemp = showTemp, isCharging = isCharging, singleCurveMode = singleCurveMode, onSingleCurveModeChange = { singleCurveMode = it })
+                    ThemedOptionCard(useMonet = useMonet, modifier = Modifier.padding(top = if (selectedIndex == 1 && useTabStyleSegment) 11.dp else 16.dp)) {
+                        AnimatedContent(
+                            targetState = selectedIndex,
+                            transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(140)) },
+                            label = "log_view_switch"
+                        ) { viewIndex ->
+                            if (viewIndex == 0) {
+                                val secondaryColor = if (useMonet) MaterialTheme.colorScheme.onSurfaceVariant else MiuixTheme.colorScheme.onSurfaceSecondary
+                                val onSurfaceColor = if (useMonet) MaterialTheme.colorScheme.onSurface else MiuixTheme.colorScheme.onSurface
+                                Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = if (isCenterText) Alignment.Center else Alignment.TopStart) {
+                                    Text(text = displayLogContent, fontSize = 13.sp, color = if (isCenterText && logContent != "正在加载日志...") secondaryColor else onSurfaceColor, textAlign = if (isCenterText) TextAlign.Center else TextAlign.Start, modifier = if (isCenterText) Modifier.fillMaxWidth() else Modifier)
+                                }
+                            } else {
+                                if (logPoints.isEmpty() || logPoints.size < 2) { Box(modifier = Modifier.fillMaxWidth().height(260.dp), contentAlignment = Alignment.Center) { Text(if (isZh) "暂无曲线数据" else "No data", color = if (useMonet) MaterialTheme.colorScheme.onSurfaceVariant else MiuixTheme.colorScheme.onSurfaceSecondary) } }
+                                else {
+                                    LogLineChart(points = logPoints, isZh = isZh, showWatt = if (singleCurveMode == "watt") true else showWatt, showLevel = showLevel, showTemp = showTemp, isCharging = isCharging, singleCurveMode = singleCurveMode, showSegmentControl = !useTabStyleSegment, onSingleCurveModeChange = { singleCurveMode = it })
+                                }
                             }
                         }
                     }
