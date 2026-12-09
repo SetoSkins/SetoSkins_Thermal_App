@@ -19,10 +19,12 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.Canvas
@@ -769,14 +771,17 @@ private fun TabStyleSingleCurveSegmentControl(
             val targetBg = if (isSelected) dotColor.copy(alpha = 0.20f) else colors.surfaceContainer
             val targetTextColor = if (isSelected) dotColor else colors.onSurfaceVariantSummary
 
+            // 选中项渐入动画；取消选中项立即熄灭，避免切换时新旧两项同时显示高亮色
+            val bgSpec: AnimationSpec<Color> = if (isSelected) tween(durationMillis = 300, easing = FastOutSlowInEasing) else snap()
+            val textSpec: AnimationSpec<Color> = if (isSelected) tween(durationMillis = 300, easing = FastOutSlowInEasing) else snap()
             val animatedBg by animateColorAsState(
                 targetValue = targetBg,
-                animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
+                animationSpec = bgSpec,
                 label = "card_bg_$key"
             )
             val animatedTextColor by animateColorAsState(
                 targetValue = targetTextColor,
-                animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
+                animationSpec = textSpec,
                 label = "card_text_$key"
             )
 
