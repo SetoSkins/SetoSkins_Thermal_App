@@ -129,7 +129,7 @@ fun HomeScreen(
     val isZh = LocalConfiguration.current.locales.get(0).language == "zh"
     val prefs = remember { context.getSharedPreferences("settings", Context.MODE_PRIVATE) }
 
-    val tipIndex = remember { kotlin.random.Random.nextInt(4) }
+    val tipIndex = remember { kotlin.random.Random.nextInt(5) }
 
     var switch3 by rememberSaveable { mutableStateOf(prefs.getBoolean("switch3", true)) }
     var switch5 by rememberSaveable { mutableStateOf(prefs.getBoolean("switch5", false)) }

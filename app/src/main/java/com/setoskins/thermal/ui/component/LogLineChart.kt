@@ -771,7 +771,6 @@ private fun TabStyleSingleCurveSegmentControl(
             val targetBg = if (isSelected) dotColor.copy(alpha = 0.20f) else colors.surfaceContainer
             val targetTextColor = if (isSelected) dotColor else colors.onSurfaceVariantSummary
 
-            // 选中项渐入动画；取消选中项立即熄灭，避免切换时新旧两项同时显示高亮色
             val bgSpec: AnimationSpec<Color> = if (isSelected) tween(durationMillis = 300, easing = FastOutSlowInEasing) else snap()
             val textSpec: AnimationSpec<Color> = if (isSelected) tween(durationMillis = 300, easing = FastOutSlowInEasing) else snap()
             val animatedBg by animateColorAsState(
