@@ -18,13 +18,6 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.util.Locale
 
-/**
- * 更新弹窗 + 应用内下载的控制器。
- *
- * 点击「立即更新」后在弹窗内显示下载进度；到 100% 后按钮变为「安装」，由用户点击后
- * 调起系统安装器（不自动安装）。若 Release 中没有 .apk 附件或未授予安装权限，
- * 则给出提示或回退到浏览器打开 Release 页。
- */
 @Composable
 fun UpdateDialogHost(
     show: Boolean,
@@ -69,7 +62,6 @@ fun UpdateDialogHost(
         val apkUrl = info?.apkUrl.orEmpty()
         when {
             apkUrl.isBlank() -> {
-                // 没有 APK 附件，退回浏览器打开 Release 页面
                 val pageUrl = info?.downloadUrl.orEmpty()
                 if (pageUrl.isNotBlank()) {
                     runCatching {
@@ -123,7 +115,6 @@ fun UpdateDialogHost(
                                 formatSize(downloaded)
                             }
                         }
-                        // 下载完成，停在 100%，等用户手动点「安装」
                         progress = 1f
                         isDownloading = false
                         installReady = true
@@ -181,7 +172,6 @@ fun UpdateDialogHost(
         errorMessage = error,
         onConfirm = { if (installReady) installNow() else startDownload() },
         onDismissStart = {
-            // 关闭动画期间中断下载，但保留当前进度显示，避免画面闪回
             downloadJob?.cancel()
             downloadJob = null
             isDownloading = false

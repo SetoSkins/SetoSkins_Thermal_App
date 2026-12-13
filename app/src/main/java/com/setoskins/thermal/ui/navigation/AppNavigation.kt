@@ -360,7 +360,6 @@ fun MyApplicationApp(
     val floatingBarBackdrop = remember(backdrop, effectiveFloatingNavBar) {
         if (backdrop != null && effectiveFloatingNavBar) backdrop else null
     }
-    // rc06 移除 onDraw，底色改用 backgroundColor，内容由 layerBackdrop 自动捕获
     val os4GlassBackdrop = rememberLayerBackdrop(backgroundColor = pageSurface)
 
     CompositionLocalProvider(

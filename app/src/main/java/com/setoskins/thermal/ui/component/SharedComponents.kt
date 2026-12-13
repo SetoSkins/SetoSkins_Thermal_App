@@ -395,7 +395,6 @@ fun UpdateDialog(
             internalShow = true
             pendingAction = null
         } else {
-            // 支持外部（下载完成后）直接收起弹窗
             internalShow = false
         }
     }
@@ -405,7 +404,6 @@ fun UpdateDialog(
         show = internalShow,
         title = if (isZh) "发现新版本 $version" else "New Version Found $version",
         onDismissRequest = {
-            // 下载过程中禁止点击遮罩关闭，避免任务被意外中断
             if (!isDownloading) {
                 onDismissStart()
                 pendingAction = onDismiss

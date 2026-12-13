@@ -83,10 +83,6 @@ object UpdateManager {
         }
     }
 
-    /**
-     * 下载 APK 到应用私有缓存目录，[onProgress] 在 IO 线程回调（已下载字节数 / 总字节数）。
-     * 总长度未知时 total 为 0。
-     */
     suspend fun downloadApk(
         context: Context,
         url: String,
@@ -136,7 +132,6 @@ object UpdateManager {
         }
     }
 
-    /** 手动跟随 3xx 跳转（GitHub Release 资源会跳到 objects.githubusercontent.com）。 */
     private fun openFollowingRedirects(url: String): HttpURLConnection {
         var currentUrl = url
         var redirects = 0
@@ -174,7 +169,6 @@ object UpdateManager {
     fun canInstallPackages(context: Context): Boolean =
         context.packageManager.canRequestPackageInstalls()
 
-    /** 引导用户开启「安装未知应用」权限。 */
     fun openInstallPermissionSettings(context: Context) {
         val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
             data = Uri.parse("package:${context.packageName}")
