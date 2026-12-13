@@ -122,7 +122,6 @@ import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
 import com.setoskins.thermal.ui.component.Os4GlassTopAppBar
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.textureBlur
-import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.WindowDropdownPreference
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
