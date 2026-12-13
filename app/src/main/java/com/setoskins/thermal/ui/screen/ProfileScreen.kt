@@ -77,7 +77,7 @@ import com.setoskins.thermal.data.ModuleDetector
 import com.setoskins.thermal.ui.component.BlurredMaterialTopBar
 import com.setoskins.thermal.ui.component.BlurredTopBar
 import com.setoskins.thermal.ui.component.ThemedSwitch
-import com.setoskins.thermal.ui.component.UpdateDialog
+import com.setoskins.thermal.ui.component.UpdateDialogHost
 import com.setoskins.thermal.data.UpdateManager
 import android.content.Intent
 import android.net.Uri
@@ -169,26 +169,13 @@ fun ProfileScreen(useMonet: Boolean, onUseMonetChange: (Boolean) -> Unit, miuixM
     var showUpdateDialog by remember { mutableStateOf(false) }
     var updateInfo by remember { mutableStateOf<UpdateManager.UpdateInfo?>(null) }
     var isCheckingUpdate by remember { mutableStateOf(false) }
-    var updateDismissStarted by remember { mutableStateOf(false) }
 
-    UpdateDialog(
+    UpdateDialogHost(
         show = showUpdateDialog,
-        version = updateInfo?.latestVersion ?: "",
-        releaseNotes = updateInfo?.releaseNotes ?: "",
+        info = updateInfo,
         isZh = isZh,
-        onConfirm = {
-            updateInfo?.downloadUrl?.let { url ->
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                context.startActivity(intent)
-            }
-            onDialogVisibilityChange(false)
-            showUpdateDialog = false
-        },
-        onDismiss = {
-            updateDismissStarted = true
-            onDialogVisibilityChange(false)
-            showUpdateDialog = false
-        }
+        onCloseStart = { onDialogVisibilityChange(false) },
+        onClose = { showUpdateDialog = false }
     )
 
     val exportLauncher = rememberLauncherForActivityResult(contract = ActivityResultContracts.CreateDocument("text/plain"), onResult = { uri -> uri?.let { scope.launch { val content = ModuleDetector.readConfigRaw(); if (content.isNotEmpty()) { context.contentResolver.openOutputStream(it)?.use { s -> s.write(content.toByteArray()) }; Toast.makeText(context, if (isZh) "导出成功" else "Export Success", Toast.LENGTH_SHORT).show() } else { Toast.makeText(context, if (isZh) "导出失败：内容为空" else "Export Failed: Empty content", Toast.LENGTH_SHORT).show() } } } })

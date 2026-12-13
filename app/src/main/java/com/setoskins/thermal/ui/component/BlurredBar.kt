@@ -30,20 +30,14 @@ private const val HyperCeilerTopBarBlurRadius = 80f
 @Composable
 fun rememberBlurBackdrop(baseColor: Color = MiuixTheme.colorScheme.surface): LayerBackdrop? {
     if (!isRuntimeShaderSupported()) return null
-    return rememberLayerBackdrop {
-        drawRect(baseColor)
-        drawContent()
-    }
+    return rememberLayerBackdrop(backgroundColor = baseColor)
 }
 
 @Composable
 fun rememberMaterialBlurBackdrop(): LayerBackdrop? {
     if (!isRuntimeShaderSupported()) return null
     val surfaceColor = MaterialTheme.colorScheme.surfaceContainer
-    return rememberLayerBackdrop {
-        drawRect(surfaceColor)
-        drawContent()
-    }
+    return rememberLayerBackdrop(backgroundColor = surfaceColor)
 }
 
 @Composable

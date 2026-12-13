@@ -33,8 +33,6 @@ import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
 import top.yukonga.miuix.kmp.glass.glassPanel
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.ChevronBackward
 import top.yukonga.miuix.kmp.material.EdgeStroke
 import top.yukonga.miuix.kmp.material.GlassDefaults
 import top.yukonga.miuix.kmp.material.GlassEdgeStrokes
@@ -90,7 +88,7 @@ fun Os4BackButton(onClick: () -> Unit, contentDescription: String = "Back") {
                 .graphicsLayer {
                     if (layoutDirection == LayoutDirection.Rtl) scaleX = -1f
                 },
-            imageVector = MiuixIcons.Glass.ChevronBackward,
+            imageVector = MiuixIconsCompat.ChevronBackward,
             contentDescription = contentDescription,
             tint = MiuixTheme.colorScheme.onSurface,
         )

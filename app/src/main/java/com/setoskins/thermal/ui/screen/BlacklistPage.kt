@@ -61,6 +61,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.setoskins.thermal.ui.component.MiuixIconsCompat
 import com.setoskins.thermal.data.ModuleDetector
 import com.setoskins.thermal.ui.component.MaterialLargeTopBar
 import com.setoskins.thermal.ui.component.MaterialTopBarBackButton
@@ -83,8 +84,6 @@ import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 data class AppInfo(
@@ -351,7 +350,7 @@ fun BlacklistPage(
                             modifier = Modifier.padding(start = 0.dp)
                         ) {
                             Icon(
-                                imageVector = MiuixIcons.Back,
+                                imageVector = MiuixIconsCompat.Back,
                                 contentDescription = if (isZh) "返回" else "Back",
                                 tint = MiuixTheme.colorScheme.onBackground,
                                 modifier = Modifier.size(24.dp)

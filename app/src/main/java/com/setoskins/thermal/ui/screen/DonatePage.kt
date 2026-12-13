@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.setoskins.thermal.R
 import com.setoskins.thermal.ui.component.MaterialLargeTopBar
+import com.setoskins.thermal.ui.component.MiuixIconsCompat
 import com.setoskins.thermal.ui.component.MaterialTopBarBackButton
 import com.setoskins.thermal.ui.component.LocalOs4Style
 import com.setoskins.thermal.ui.component.Os4BackButton
@@ -58,8 +59,6 @@ import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
 import top.yukonga.miuix.kmp.interfaces.ExperimentalScrollBarApi
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -156,7 +155,7 @@ fun DonatePage(
                             modifier = Modifier.padding(start = 0.dp)
                         ) {
                             Icon(
-                                imageVector = MiuixIcons.Back,
+                                imageVector = MiuixIconsCompat.Back,
                                 contentDescription = "Back",
                                 tint = MiuixTheme.colorScheme.onBackground,
                                 modifier = Modifier.size(24.dp)

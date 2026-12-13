@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.setoskins.thermal.ui.component.ThemedOptionCard
 import com.setoskins.thermal.ui.component.MaterialLargeTopBar
+import com.setoskins.thermal.ui.component.MiuixIconsCompat
 import com.setoskins.thermal.ui.component.MaterialTopBarBackButton
 import com.setoskins.thermal.ui.component.MaterialSegmentedColumn
 import com.setoskins.thermal.ui.component.MaterialListItem
@@ -60,8 +61,6 @@ import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TopAppBar
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
 import top.yukonga.miuix.kmp.interfaces.ExperimentalScrollBarApi
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -172,7 +171,7 @@ fun CreditsPage(
                             modifier = Modifier.padding(start = 0.dp)
                         ) {
                             Icon(
-                                imageVector = MiuixIcons.Back,
+                                imageVector = MiuixIconsCompat.Back,
                                 contentDescription = "Back",
                                 tint = MiuixTheme.colorScheme.onBackground,
                                 modifier = Modifier.size(24.dp)

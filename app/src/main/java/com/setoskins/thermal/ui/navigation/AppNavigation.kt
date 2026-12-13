@@ -100,18 +100,14 @@ import com.setoskins.thermal.ui.component.Os4TopBarIconButton
 import com.setoskins.thermal.ui.component.PageTopBarScaffold
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Delete
-import top.yukonga.miuix.kmp.icon.extended.Home
-import top.yukonga.miuix.kmp.icon.extended.Info
-import top.yukonga.miuix.kmp.icon.extended.Refresh
 
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import com.setoskins.thermal.ui.component.MiuixIconsCompat
 import com.setoskins.thermal.data.ModuleDetector
 import com.setoskins.thermal.data.UpdateManager
 import com.setoskins.thermal.ui.component.RestartDialog
 import com.setoskins.thermal.ui.component.RootCheckDialog
-import com.setoskins.thermal.ui.component.UpdateDialog
+import com.setoskins.thermal.ui.component.UpdateDialogHost
 import com.setoskins.thermal.ui.component.liquid.NavTab
 import com.setoskins.thermal.ui.component.liquid.Os4FloatingNavigationBar
 import com.setoskins.thermal.ui.component.liquid.glassNavBarWidth
@@ -364,10 +360,8 @@ fun MyApplicationApp(
     val floatingBarBackdrop = remember(backdrop, effectiveFloatingNavBar) {
         if (backdrop != null && effectiveFloatingNavBar) backdrop else null
     }
-    val os4GlassBackdrop = rememberLayerBackdrop {
-        drawRect(pageSurface)
-        drawContent()
-    }
+    // rc06 移除 onDraw，底色改用 backgroundColor，内容由 layerBackdrop 自动捕获
+    val os4GlassBackdrop = rememberLayerBackdrop(backgroundColor = pageSurface)
 
     CompositionLocalProvider(
         LocalOs4Style provides os4Active,
@@ -493,7 +487,7 @@ fun MyApplicationApp(
                                                             showRestartDialog = true
                                                             barVisible = false
                                                         },
-                                                        icon = MiuixIcons.Refresh,
+                                                        icon = MiuixIconsCompat.Refresh,
                                                         contentDescription = if (isZh) "重启" else "Restart",
                                                     )
                                                 } else {
@@ -544,7 +538,7 @@ fun MyApplicationApp(
                                                     }
                                                 ) {
                                                     Icon(
-                                                        imageVector = MiuixIcons.Delete,
+                                                        imageVector = MiuixIconsCompat.Delete,
                                                         contentDescription = "Clear Log"
                                                     )
                                                 }
@@ -575,7 +569,7 @@ fun MyApplicationApp(
                                                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                                             scope.launch { if (ModuleDetector.clearLog()) logReloadTrigger++ }
                                                         },
-                                                        icon = MiuixIcons.Delete,
+                                                        icon = MiuixIconsCompat.Delete,
                                                         contentDescription = "Clear Log",
                                                     )
                                                 } else {
@@ -586,7 +580,7 @@ fun MyApplicationApp(
                                                         }
                                                     ) {
                                                         Icon(
-                                                            imageVector = MiuixIcons.Delete,
+                                                            imageVector = MiuixIconsCompat.Delete,
                                                             contentDescription = "Clear Log",
                                                             tint = MiuixTheme.colorScheme.onSurface
                                                         )
@@ -654,23 +648,12 @@ fun MyApplicationApp(
                         }
 
                         if (showUpdateDialog) {
-                            UpdateDialog(
+                            UpdateDialogHost(
                                 show = true,
-                                version = updateInfo?.latestVersion ?: "",
-                                releaseNotes = updateInfo?.releaseNotes ?: "",
+                                info = updateInfo,
                                 isZh = isZh,
-                                onConfirm = {
-                                    updateInfo?.downloadUrl?.let { url ->
-                                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                                        context.startActivity(intent)
-                                    }
-                                    onDialogVisibilityChange(false)
-                                    showUpdateDialog = false
-                                },
-                                onDismiss = {
-                                    onDialogVisibilityChange(false)
-                                    showUpdateDialog = false
-                                }
+                                onCloseStart = { onDialogVisibilityChange(false) },
+                                onClose = { showUpdateDialog = false }
                             )
                         }
                     }
@@ -790,7 +773,7 @@ fun ThemedNavigationBar(
                 NavTab(
                     label = if (isZh) dest.label else dest.labelEn,
 
-                    icon = if (dest == AppDestinations.HOME) MiuixIcons.Home else dest.filledIcon,
+                    icon = if (dest == AppDestinations.HOME) MiuixIconsCompat.Home else dest.filledIcon,
                     onClick = {},
                 )
             }
@@ -924,7 +907,7 @@ fun ThemedNavigationBar(
             ) {
                 AppDestinations.entries.forEach { destination ->
 
-                    val icon = if (destination == AppDestinations.HOME) MiuixIcons.Home else destination.icon
+                    val icon = if (destination == AppDestinations.HOME) MiuixIconsCompat.Home else destination.icon
                     MiuixNavigationBarItem(icon = icon, label = destination.label, selected = destination == currentDestination, onClick = { if (destination != currentDestination) onDestinationSelected(destination) })
                 }
             }

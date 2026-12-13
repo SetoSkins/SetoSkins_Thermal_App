@@ -1,8 +1,11 @@
 package com.setoskins.thermal.ui.component
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -13,11 +16,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Card as MaterialCard
@@ -374,16 +380,38 @@ fun UpdateDialog(
     isZh: Boolean,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-    onDismissStart: () -> Unit = {}
+    onDismissStart: () -> Unit = {},
+    downloadProgress: Float? = null,
+    isDownloading: Boolean = false,
+    installReady: Boolean = false,
+    downloadDetail: String? = null,
+    errorMessage: String? = null
 ) {
     val hapticFeedback = LocalHapticFeedback.current
     var internalShow by remember { mutableStateOf(show) }
     var pendingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
-    LaunchedEffect(show) { if (show) { internalShow = true; pendingAction = null } }
+    LaunchedEffect(show) {
+        if (show) {
+            internalShow = true
+            pendingAction = null
+        } else {
+            // 支持外部（下载完成后）直接收起弹窗
+            internalShow = false
+        }
+    }
+    val progressPercent = (((downloadProgress ?: 0f) * 100).toInt()).coerceIn(0, 100)
+
     Os4DialogHost(
         show = internalShow,
         title = if (isZh) "发现新版本 $version" else "New Version Found $version",
-        onDismissRequest = { onDismissStart(); pendingAction = onDismiss; internalShow = false },
+        onDismissRequest = {
+            // 下载过程中禁止点击遮罩关闭，避免任务被意外中断
+            if (!isDownloading) {
+                onDismissStart()
+                pendingAction = onDismiss
+                internalShow = false
+            }
+        },
         onDismissFinished = { if (!internalShow) pendingAction?.invoke() },
         content = {
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -391,8 +419,44 @@ fun UpdateDialog(
                     text = releaseNotes,
                     fontSize = 14.sp,
                     color = MiuixTheme.colorScheme.onSurfaceSecondary,
-                    modifier = Modifier.padding(bottom = 16.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 160.dp)
+                        .verticalScroll(rememberScrollState())
+                        .padding(bottom = 16.dp)
                 )
+                if (downloadProgress != null) {
+                    UpdateProgressBar(progress = downloadProgress)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp, bottom = 16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = when {
+                                installReady -> if (isZh) "安装包已下载完成" else "Package ready"
+                                else -> if (isZh) "正在下载安装包" else "Downloading package"
+                            },
+                            fontSize = 12.sp,
+                            color = MiuixTheme.colorScheme.onSurfaceSecondary
+                        )
+                        Text(
+                            text = downloadDetail ?: "$progressPercent%",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MiuixTheme.colorScheme.primary
+                        )
+                    }
+                }
+                if (!errorMessage.isNullOrBlank()) {
+                    Text(
+                        text = errorMessage,
+                        fontSize = 12.sp,
+                        color = Color(0xFFD9534F),
+                        modifier = Modifier.padding(bottom = 12.dp)
+                    )
+                }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Button(onClick = {
                         hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -400,19 +464,62 @@ fun UpdateDialog(
                         pendingAction = onDismiss
                         internalShow = false
                     }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors()) {
-                        Text(if (isZh) "以后再说" else "Later", fontWeight = FontWeight.Bold)
+                        Text(
+                            if (isDownloading) {
+                                if (isZh) "取消" else "Cancel"
+                            } else {
+                                if (isZh) "以后再说" else "Later"
+                            },
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                     Button(onClick = {
                         hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-                        pendingAction = onConfirm
-                        internalShow = false
+                        if (isDownloading) return@Button
+                        pendingAction = null
+                        onConfirm()
                     }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColorsPrimary()) {
-                        Text(if (isZh) "立即更新" else "Update Now", fontWeight = FontWeight.Bold)
+                        Text(
+                            when {
+                                isDownloading -> "$progressPercent%"
+                                installReady -> if (isZh) "安装" else "Install"
+                                !errorMessage.isNullOrBlank() -> if (isZh) "重试" else "Retry"
+                                else -> if (isZh) "立即更新" else "Update Now"
+                            },
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
             }
         }
     )
+}
+
+@Composable
+private fun UpdateProgressBar(
+    progress: Float,
+    modifier: Modifier = Modifier
+) {
+    val animated by animateFloatAsState(
+        targetValue = progress.coerceIn(0f, 1f),
+        animationSpec = tween(durationMillis = 200),
+        label = "updateProgress"
+    )
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(6.dp)
+            .clip(RoundedCornerShape(3.dp))
+            .background(MiuixTheme.colorScheme.secondaryContainer)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(animated)
+                .height(6.dp)
+                .clip(RoundedCornerShape(3.dp))
+                .background(MiuixTheme.colorScheme.primary)
+        )
+    }
 }
 
 @Preview(showBackground = true)
