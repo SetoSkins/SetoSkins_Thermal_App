@@ -215,10 +215,9 @@ private fun CreditsBody(
                 .padding(horizontal = 20.dp)
         ) {
             Spacer(Modifier.height(topPadding))
-            Spacer(Modifier.height(8.dp))
             SmallTitle(
                 text = if (isZh) "温控模块" else "Thermal Module",
-                modifier = Modifier.offset(x = (-12).dp).padding(top = 8.dp, start = 0.dp, bottom = 2.dp)
+                modifier = Modifier.offset(x = (-12).dp).padding(top = 0.dp, start = 0.dp, bottom = 2.dp)
             )
             CreditCard(entries = primaryEntries, useMonet = useMonet, onOpen = onOpen)
             Spacer(Modifier.height(4.dp))

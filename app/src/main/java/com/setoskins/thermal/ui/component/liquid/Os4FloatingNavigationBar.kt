@@ -102,7 +102,7 @@ internal val NavBarPillHeight = 54.dp
 internal fun glassNavBarWidth(tabCount: Int): Dp = (tabCount * 84).dp + 16.dp
 
 @Composable
-private fun glassNavBarBottomGap(): Dp {
+internal fun glassNavBarBottomGap(): Dp {
     val density = LocalDensity.current
     val systemBottomPx = WindowInsets.navigationBars.getBottom(density)
     val captionBottomPx = WindowInsets.captionBar.getBottom(density)

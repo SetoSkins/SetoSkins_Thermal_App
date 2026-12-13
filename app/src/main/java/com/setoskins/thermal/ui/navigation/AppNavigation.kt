@@ -107,6 +107,7 @@ import com.setoskins.thermal.ui.component.RootCheckDialog
 import com.setoskins.thermal.ui.component.UpdateDialogHost
 import com.setoskins.thermal.ui.component.liquid.NavTab
 import com.setoskins.thermal.ui.component.liquid.Os4FloatingNavigationBar
+import com.setoskins.thermal.ui.component.liquid.glassNavBarBottomGap
 import com.setoskins.thermal.ui.component.liquid.glassNavBarWidth
 import com.setoskins.thermal.ui.component.BlurredBar
 import com.setoskins.thermal.ui.component.BlurredMaterialBar
@@ -357,7 +358,7 @@ fun MyApplicationApp(
     val floatingBarBackdrop = remember(backdrop, effectiveFloatingNavBar) {
         if (backdrop != null && effectiveFloatingNavBar) backdrop else null
     }
-    val os4GlassBackdrop = rememberLayerBackdrop(backgroundColor = pageSurface)
+    val os4GlassBackdrop = rememberLayerBackdrop(onDrawUnderlay = { drawRect(pageSurface) })
 
     CompositionLocalProvider(
         LocalOs4Style provides os4Active,
@@ -804,7 +805,10 @@ fun ThemedNavigationBar(
                         }
                     },
                     backdrop = backdrop,
-                    modifier = Modifier.width(glassNavBarWidth(tabCount)),
+                    defaultWindowInsetsPadding = false,
+                    modifier = Modifier
+                        .padding(bottom = glassNavBarBottomGap())
+                        .width(glassNavBarWidth(tabCount)),
                     style = GlassDefaults.style(isDark),
                 )
             }
