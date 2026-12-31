@@ -332,7 +332,9 @@ fun ProfileScreen(useMonet: Boolean, onUseMonetChange: (Boolean) -> Unit, miuixM
                         } else {
                             ThemedOptionCard(useMonet = monet, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).then(aboutBlurModifier), miuixColor = aboutCardColor, miuixGlass = false) {
                                 if (os4Style) {
-                                    GlassDropdownPreference(onSelectedIndexChange = { index -> if (index == 1) onUseMonetChange(true) }, items = listOf("MiuiX", "Material"), selectedIndex = if (monet) 1 else 0, title = if (isZh) "界面风格" else "UI Style", backdrop = backdrop)
+                                    var styleDropdownExpanded by remember { mutableStateOf(false) }
+                                    var versionDropdownExpanded by remember { mutableStateOf(false) }
+                                    GlassDropdownPreference(onSelectedIndexChange = { index -> if (index == 1) onUseMonetChange(true) }, items = listOf("MiuiX", "Material"), selectedIndex = if (monet) 1 else 0, title = if (isZh) "界面风格" else "UI Style", backdrop = backdrop, enabled = isPageActive || !styleDropdownExpanded, onExpandedChange = { styleDropdownExpanded = it })
 
                                     GlassDropdownPreference(
                                         onSelectedIndexChange = { index ->
@@ -347,6 +349,8 @@ fun ProfileScreen(useMonet: Boolean, onUseMonetChange: (Boolean) -> Unit, miuixM
                                         selectedIndex = if (os4Style) 0 else 1,
                                         title = if (isZh) "样式版本" else "Style Version",
                                         backdrop = backdrop,
+                                        enabled = isPageActive || !versionDropdownExpanded,
+                                        onExpandedChange = { versionDropdownExpanded = it },
                                     )
                                 } else {
                                     WindowDropdownPreference(items = listOf("MiuiX", "Material"), selectedIndex = if (monet) 1 else 0, title = if (isZh) "界面风格" else "UI Style", onSelectedIndexChange = { index -> if (index == 1) onUseMonetChange(true) })
