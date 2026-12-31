@@ -61,7 +61,7 @@ fun Os4DialogHost(
         GlassDialog(
             show = show,
             onDismissRequest = onDismissRequest,
-            backdrop = LocalGlassBackdrop.current,
+            backdrop = null,
             title = title,
             summary = summary,
             onDismissFinished = onDismissFinished,

@@ -65,7 +65,6 @@ import com.setoskins.thermal.ui.component.MaterialDropdownItem
 import com.setoskins.thermal.ui.component.IconTile
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DisplaySettings
-import com.setoskins.thermal.ui.component.LocalGlassBackdrop
 import com.setoskins.thermal.ui.component.LocalOs4Style
 
 import top.yukonga.miuix.kmp.basic.VerticalScrollBar
@@ -200,7 +199,7 @@ fun FavoritesScreen(useMonet: Boolean, reloadTrigger: Int = 0, scrollBehavior: S
                     } else {
                         ThemedOptionCard(useMonet = useMonet, modifier = Modifier.padding(top = 11.dp)) {
                             if (LocalOs4Style.current) {
-                                GlassDropdownPreference(items = listOf(if (isZh) "文字样式" else "Text", if (isZh) "曲线样式" else "Curve"), selectedIndex = selectedIndex, title = if (isZh) "显示样式" else "View Mode", backdrop = LocalGlassBackdrop.current, enabled = isPageActive || !viewStyleDropdownExpanded, onExpandedChange = { viewStyleDropdownExpanded = it }, onSelectedIndexChange = { selectedIndex = it; prefs.edit().putInt("logViewStyle", it).apply() })
+                                GlassDropdownPreference(items = listOf(if (isZh) "文字样式" else "Text", if (isZh) "曲线样式" else "Curve"), selectedIndex = selectedIndex, title = if (isZh) "显示样式" else "View Mode", backdrop = null, enabled = isPageActive || !viewStyleDropdownExpanded, onExpandedChange = { viewStyleDropdownExpanded = it }, onSelectedIndexChange = { selectedIndex = it; prefs.edit().putInt("logViewStyle", it).apply() })
                             } else {
                                 WindowDropdownPreference(items = listOf(if (isZh) "文字样式" else "Text", if (isZh) "曲线样式" else "Curve"), selectedIndex = selectedIndex, title = if (isZh) "显示样式" else "View Mode", onSelectedIndexChange = { selectedIndex = it; prefs.edit().putInt("logViewStyle", it).apply() })
                             }
