@@ -334,7 +334,7 @@ fun ProfileScreen(useMonet: Boolean, onUseMonetChange: (Boolean) -> Unit, miuixM
                                 if (os4Style) {
                                     var styleDropdownExpanded by remember { mutableStateOf(false) }
                                     var versionDropdownExpanded by remember { mutableStateOf(false) }
-                                    GlassDropdownPreference(onSelectedIndexChange = { index -> if (index == 1) onUseMonetChange(true) }, items = listOf("MiuiX", "Material"), selectedIndex = if (monet) 1 else 0, title = if (isZh) "界面风格" else "UI Style", backdrop = backdrop, enabled = isPageActive || !styleDropdownExpanded, onExpandedChange = { styleDropdownExpanded = it })
+                                    GlassDropdownPreference(onSelectedIndexChange = { index -> if (index == 1) onUseMonetChange(true) }, items = listOf("MiuiX", "Material"), selectedIndex = if (monet) 1 else 0, title = if (isZh) "界面风格" else "UI Style", backdrop = backdrop, renderInRootScaffold = false, enabled = isPageActive || !styleDropdownExpanded, onExpandedChange = { styleDropdownExpanded = it })
 
                                     GlassDropdownPreference(
                                         onSelectedIndexChange = { index ->
@@ -349,6 +349,7 @@ fun ProfileScreen(useMonet: Boolean, onUseMonetChange: (Boolean) -> Unit, miuixM
                                         selectedIndex = if (os4Style) 0 else 1,
                                         title = if (isZh) "样式版本" else "Style Version",
                                         backdrop = backdrop,
+                                        renderInRootScaffold = false,
                                         enabled = isPageActive || !versionDropdownExpanded,
                                         onExpandedChange = { versionDropdownExpanded = it },
                                     )

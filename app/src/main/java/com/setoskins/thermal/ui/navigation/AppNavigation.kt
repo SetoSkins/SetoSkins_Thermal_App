@@ -434,6 +434,11 @@ fun MyApplicationApp(
                                 .then(if (normalBlur) Modifier.layerBackdrop(backdrop) else Modifier),
                             flingBehavior = rememberPagerSettleSkipFlingBehavior(pagerState, PagerFlingSpec)
                         ) { page ->
+                            Scaffold(
+                                modifier = Modifier.fillMaxSize(),
+                                containerColor = Color.Transparent,
+                                contentWindowInsets = WindowInsets(0, 0, 0, 0)
+                            ) { _ ->
                             when (AppDestinations.entries[page]) {
                                 AppDestinations.HOME -> {
                                     if (useMonet) {
@@ -618,6 +623,7 @@ fun MyApplicationApp(
                                         modifier = Modifier.padding(bottom = bottomContentPadding)
                                     )
                                 }
+                            }
                             }
                         }
 
